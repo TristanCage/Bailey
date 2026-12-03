@@ -28,13 +28,13 @@ const decision = evaluateDisconnect(err);
 //       | 'temporary_disconnect' | 'timeout' | 'unknown'
 ```
 
-Fatal (never reconnect): logged out, forbidden/banned, bad session, replaced elsewhere.
+Fatal means never reconnect: logged out, forbidden or banned, bad session, replaced elsewhere.
 Retryable: resets, timeouts, closed connections, restart-required, unavailable service.
 
 ## Guarded reconnects
 
-`ReconnectionSupervisor` dedupes burst disconnects (no double timers, no phantom attempt
-counts) with capped exponential backoff + jitter:
+`ReconnectionSupervisor` dedupes burst disconnects, so you never get double timers
+or phantom attempt counts, with capped exponential backoff and jitter:
 
 ```js
 import { ReconnectionSupervisor } from '@tristancage/baileys';
@@ -65,3 +65,8 @@ const report = await health.checkHealth();
 
 `checkHealth()` pings the server over `w:p`, checks registration, PreKey buffer depth,
 and memory. Subscribe to changes with `health.onStateUpdate(state => …)`.
+
+## Document history
+
+> *Created 19:39 Thursday Dec 2026 — wiki-style docs folder.*
+> *Edited 19:50 Thursday Dec 2026 — reworded the fatal-reconnect and supervisor notes.*

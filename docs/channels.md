@@ -30,8 +30,8 @@ for (const ch of followed) {
 }
 ```
 
-Metadata uses full thread variables (`view_role: 'GUEST'`, images, pinned messages,
-reaction codes, verification) and decodes the Argo wire format — see
+Metadata uses full thread variables, with `view_role: 'GUEST'`, images, pinned messages,
+reaction codes and verification, and decodes the Argo wire format — see
 [argo.md](argo.md).
 
 ## Channel events
@@ -52,3 +52,4 @@ the result exposes `thumbnailDirectPath` / `thumbnailSha256`.
 
 > *Created 19:10 Thursday Dec 2026 — wiki-style docs folder.*
 > *Edited 19:44 Thursday Dec 2026 — Argo reference moved to argo.md.*
+> *Edited 19:50 Thursday Dec 2026 — reworded the metadata paragraph.*

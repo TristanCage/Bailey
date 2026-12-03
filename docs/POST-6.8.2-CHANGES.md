@@ -30,27 +30,27 @@ decrypted and surfaced instead of acked-and-dropped:
 - `getWANewsletterUploadToServer` appends `server_thumb_gen=1` for all newsletter media
   and `server_transcode=1` for `video`/`gif`/`ptv`; captures `thumbnailDirectPath` /
   `thumbnailSha256` from `thumbnail_info` in the upload response.
-- New `shouldIncludeServerTranscode(mediaType)` helper. (Source: itsliaaa/baileys.)
+- New `shouldIncludeServerTranscode(mediaType)` helper. Thanks to itsliaaa/baileys.
 
 ### WA Web version (`lib/Defaults/index.js`, `lib/Utils/generics.js`)
-- Bumped to `[2, 3000, 1057002372]` (ahead of official `1056491763`; source: Maelvyr/Baileys).
+- Bumped to `[2, 3000, 1057002372]`, ahead of official `1056491763`. Thanks to Maelvyr/Baileys.
 
 ### Prekey-refusal resilience (`lib/Utils/assert-sessions.js`, `lib/Socket/messages-send.js`)
 - `isRefusedPrekeyFetch` (404/406 Booms only), `assertSessionsSkippingRefused`
   (budgeted bisection isolating refused devices), `removeRefusedRecipients`.
 - Wired into the group sender-key path and the 1:1/participant path: dead devices are
-  excluded instead of failing the whole send. 429s/5xx still throw. (Source: Maelvyr `d68b05a`.)
+  excluded instead of failing the whole send. 429s/5xx still throw. Thanks to Maelvyr `d68b05a`.
 
 ### Authenticated edit decryption (`lib/Utils/decrypt-message-edit.js`, `lib/Utils/decode-wa-message.js`)
-- `isEncryptedMessageEdit` / `decryptMessageEdit` (HKDF-bound `MESSAGE_EDIT`).
-- `deviceSentMessage` context-merge fix (outer `messageContextInfo` preserved).
+- `isEncryptedMessageEdit` / `decryptMessageEdit`, using HKDF-bound `MESSAGE_EDIT`.
+- `deviceSentMessage` context-merge fix, keeping the outer `messageContextInfo`.
 - No `isRealMessage` change needed: ours already excludes all `secretEncryptedMessage`.
-  (Source: gabrielMalonso `ff7c593`.)
+  Thanks to gabrielMalonso `ff7c593`.
 
 ### Receipt timestamps (`lib/Socket/messages-recv.js`)
 - Direct receipts emit `messages.update` with `{ status }` only, plus a separate
   `message-receipt.update` carrying `receiptTimestamp` / `readTimestamp` / `playedTimestamp`.
-  Receipt time no longer masquerades as `messageTimestamp`. (Source: gabrielMalonso `f5cd20f`, receipt half.)
+  Receipt time no longer masquerades as `messageTimestamp`. Thanks to gabrielMalonso `f5cd20f`, receipt half.
 
 ### LID mapping (`lib/Signal/lid-mapping.js`)
 - `_getLIDsForPNsImpl` rewritten to official form: single batched key-store read,
@@ -62,19 +62,19 @@ decrypted and surfaced instead of acked-and-dropped:
   event), plus `OwnerUpdate`, `AdminMetadataUpdate`, `AdminInviteRevoke`,
   `WamoSubStatusChange`, `BlockUser`, `PaidPartnership`, `Milestone`,
   `UserSettingChange`, `ResponseStateUpdate` routed to a new generic `newsletter.update`
-  event. All declared in `Events.d.ts`. (Source: official master switch.)
+  event. All declared in `Events.d.ts`. Matches the official master switch.
 
 ### Connection health utilities (`lib/Utils/connection-resilience.js`, `lib/Utils/session-health.js`)
 - `evaluateDisconnect` (fatal-vs-retryable decision table), `calculateReconnectBackoff`,
   `ReconnectionSupervisor`, `SessionHealthTracker` (HEALTHY/DEGRADED/UNHEALTHY + score).
   Exported and optional — not wired into the socket lifecycle yet, so nothing changes
-  unless you use them. (Source: mfsavana-baileys.)
+  unless you use them. Thanks to mfsavana-baileys.
 
 ### View-once send correctness (`lib/Utils/messages.js`, `lib/Socket/messages-send.js`, `lib/Utils/decode-wa-message.js`)
 - `isViewOnceMessage` (ephemeral-aware, media-only wrappers); outbound stanzas tagged
   `<meta view_once="true"/>`; `getMediaType` recurses through view-once wrappers;
   `key.isViewOnce` set when inner image/video/audio carries `viewOnce`.
-  (Source: KING-DAVIDX `77bc3e4`. Album support was already present — nothing taken.)
+  Thanks to KING-DAVIDX `77bc3e4`. Album support was already present, so nothing was taken.
 
 ---
 
@@ -88,4 +88,4 @@ decrypted and surfaced instead of acked-and-dropped:
 ## Document history
 
 > *Created 19:32 Thursday Dec 2026 — v6.8.3 release notes.*
-> *Edited 19:50 Thursday Dec 2026 — friendlier wording.*
+> *Edited 19:50 Thursday Dec 2026 — reworded the health note, rewrote source credits as thanks.*

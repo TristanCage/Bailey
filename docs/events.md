@@ -1,7 +1,12 @@
 # Events
 
-Every socket event in one place. Bufferable events (see `lib/Utils/event-buffer.js`)
-are held and flushed together; the rest emit immediately.
+Every socket event in one place. Bufferable events are held and flushed together,
+as listed in `lib/Utils/event-buffer.js`. The rest emit immediately.
+
+## Document history
+
+> *Created 19:39 Thursday Dec 2026 — wiki-style docs folder.*
+> *Edited 19:50 Thursday Dec 2026 — reworded the bufferable-events intro.*
 
 ```
 connection.update   creds.update        messages.upsert     messages.update

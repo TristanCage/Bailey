@@ -1,6 +1,6 @@
-# Anti-Ban Toolkit (Optional)
+# Anti-Ban Toolkit
 
-Nothing runs unless you call `wrapSocket()` or instantiate a class.
+Nothing here runs on its own. Call `wrapSocket()` or instantiate a class to switch it on.
 
 ```js
 import { wrapSocket } from '@tristancage/baileys';
@@ -33,4 +33,4 @@ We left these out on purpose — ban-evasion spoofing is out of scope:
 ## Document history
 
 > *Created 19:39 Thursday Dec 2026 — wiki-style docs folder.*
-> *Edited 19:50 Thursday Dec 2026 — friendlier wording (Optional toolkit, plain-English exclusions).*
+> *Edited 19:50 Thursday Dec 2026 — retitled the toolkit, rewrote the intro and exclusions.*

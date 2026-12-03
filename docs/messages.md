@@ -19,7 +19,7 @@ Quote and mention:
 await sock.sendMessage(jid, { text: '@user hello', mentions: ['1234567890@s.whatsapp.net'] }, { quoted: msg });
 ```
 
-Animated (Lottie) stickers and spoilers:
+Animated Lottie stickers and spoilers:
 
 ```js
 await sock.sendMessage(jid, { sticker: { url: 'https://example.com/a.json' }, isLottie: true });
@@ -99,4 +99,4 @@ await sock.sendPresenceUpdate('composing', jid);          // composing | recordi
 ## Document history
 
 > *Created 19:39 Thursday Dec 2026 — wiki-style docs folder.*
-> *Edited 19:50 Thursday Dec 2026 — friendlier wording (receipts, dead-device sends).*
+> *Edited 19:50 Thursday Dec 2026 — rewrote the receipts and group-send notes.*

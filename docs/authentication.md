@@ -19,8 +19,8 @@ sock.ev.on('connection.update', ({ qr }) => qr && qrcode.generate(qr, { small: t
 
 ## Pairing code
 
-Link without scanning — enter the 8-digit code on the phone
-(Linked devices → Link a device → Link with phone number):
+Link without scanning — enter the 8-digit code on the phone under Linked devices,
+then Link a device, then Link with phone number:
 
 ```js
 // auto-generated code
@@ -62,4 +62,4 @@ means no re-scan on restart. If the account is logged out server-side
 ## Document history
 
 > *Created 19:39 Thursday Dec 2026 — wiki-style docs folder.*
-> *Edited 19:50 Thursday Dec 2026 — friendlier wording.*
+> *Edited 19:50 Thursday Dec 2026 — rewrote the pairing steps and the Keyv note.*

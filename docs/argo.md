@@ -1,7 +1,7 @@
 # Argo / MEX newsletter decoding
 
 Some MEX queries answer with binary **Argo** (`<result format="argo">`) instead of
-JSON — notably `newsletterMetadata` (invite and JID shapes), `FOLLOW`, `UNFOLLOW`,
+JSON — notably `newsletterMetadata` in both invite and JID shapes, `FOLLOW`, `UNFOLLOW`,
 and the subscribed-list query. Plain `JSON.parse` throws on these payloads.
 
 `executeWMexQuery` branches on the `format` attribute, so every MEX query is covered;
@@ -25,8 +25,8 @@ Official Baileys still uses the old mobile-generation ID and has no Argo handlin
 
 ## Wire format
 
-The header `0x04` decodes to bitset `2` (SelfDescribing), but the Core is **not** a
-`DESC` value: WhatsApp writes it against the query's wire schema. A DESC parse reads
+The header `0x04` decodes to bitset `2`, which means SelfDescribing, but the Core is
+**not** a `DESC` value: WhatsApp writes it against the query's wire schema. A DESC parse reads
 the first `00` as `false` and stops immediately.
 
 A metadata payload splits into scalar blocks (IDs, state/type/verification enums,
@@ -39,8 +39,8 @@ checks and descriptive errors. Error responses are bare records (`message`,
 
 Numeric-ish leaves (`creation_time`, `update_time`, `subscribers_count`, picture
 `id`) arrive as strings. Invite lookups carry `viewer_metadata: null`; JID lookups
-add picture, viewer role, and the user-settings list (which lives in its own
-string pool block).
+add picture, viewer role, and the user-settings list, which lives in its own
+string pool block.
 
 ## Verification
 
@@ -55,3 +55,4 @@ yarn node --test test/argo-metadata.test.mjs
 ## Document history
 
 > *Created 19:55 Thursday Dec 2026 — distilled from ARGO-MEX-NOTE.md (removed).*
+> *Edited 19:50 Thursday Dec 2026 — reworded the wire-format intro.*

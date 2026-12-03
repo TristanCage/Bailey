@@ -116,7 +116,7 @@ import { parseJid, normalizePhoneToJid, extractPhoneNumber, getRemoteJidFromMess
 
 ## Local message scheduler
 
-In-process queue (separate from server-side scheduling above):
+A separate in-process queue, different from the server-side scheduling above:
 
 ```js
 import { createMessageScheduler } from '@tristancage/baileys';
@@ -160,4 +160,4 @@ const host = await sock.getMediaHost();                        // live host from
 
 > *Created 19:39 Thursday Dec 2026 — wiki-style docs folder.*
 > *Edited 19:44 Thursday Dec 2026 — merged scheduler, builders, extras, USync, core notes from POST-6.7.10-CHANGES.md (removed).*
-> *Edited 19:50 Thursday Dec 2026 — friendlier wording.*
+> *Edited 19:50 Thursday Dec 2026 — reworded the scheduler intro.*
