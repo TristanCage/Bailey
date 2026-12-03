@@ -35,6 +35,7 @@ export type NewsletterUpdate = {
     description?: string;
     picture?: string;
 };
+export type NewsletterUpdateOperation = 'NotificationNewsletterAdminDemote' | 'NotificationNewsletterJoin' | 'NotificationNewsletterLeave' | 'NotificationNewsletterStateChange' | 'NotificationNewsletterOwnerUpdate' | 'NotificationNewsletterAdminMetadataUpdate' | 'NotificationNewsletterAdminInviteRevoke' | 'NotificationNewsletterWamoSubStatusChange' | 'NotificationNewsletterBlockUser' | 'NotificationNewsletterPaidPartnership' | 'NotificationNewsletterMilestone' | 'NotificationNewsletterUserSettingChange' | 'NewsletterResponseStateUpdate';
 export interface NewsletterCreateResponse {
     id: string;
     state: {

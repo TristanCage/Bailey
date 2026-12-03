@@ -8,6 +8,7 @@ import type { GroupMetadata, GroupParticipant, ParticipantAction, RequestJoinAct
 import type { Label } from './Label.js';
 import type { LabelAssociation } from './LabelAssociation.js';
 import type { MessageUpsertType, MessageUserReceiptUpdate, WAMessage, WAMessageKey, WAMessageUpdate } from './Message.js';
+import type { NewsletterUpdateOperation } from './Newsletter.js';
 import type { ConnectionState } from './State.js';
 export type BaileysEventMap = {
     /** connection state has been updated -- WS closed, opened, connecting etc. */
@@ -169,7 +170,7 @@ export type BaileysEventMap = {
     };
     'newsletter.update': {
         id: string;
-        operation: string;
+        operation: NewsletterUpdateOperation;
         update: any;
     };
     /** Settings and actions sync events */
