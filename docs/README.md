@@ -1,0 +1,34 @@
+# Documentation
+
+Full user docs for `@tristancage/baileys`. Start here, then open a topic page:
+
+## Get started
+
+- [installation.md](installation.md) — install from GitHub tag or npm, Node 20+, optional peers
+- [quickstart.md](quickstart.md) — connect and send your first message in minutes
+- [authentication.md](authentication.md) — QR, pairing code, session backends, persistence
+
+## Core
+
+- [connection.md](connection.md) — lifecycle, disconnect reasons, reconnect, health utilities
+- [messages.md](messages.md) — send/receive text, media, edits, view-once, receipts, actions
+- [events.md](events.md) — every socket event in one table
+
+## Features
+
+- [channels.md](channels.md) — newsletters: follow, list, metadata, react, admin ops
+- [status.md](status.md) — send and receive Status updates, group/channel status
+- [groups.md](groups.md) — groups, communities, participants, invites
+- [anti-ban.md](anti-ban.md) — opt-in rate limiting, warmup, guards, human entropy
+
+## Advanced
+
+- [advanced.md](advanced.md) — username API, buttons/Flows, rich messages, A2UI, grids,
+  sticker packs, store, search, presence tracker, vCard/JID utils, spam reporting,
+  scheduled messages, chat mods, protocol debug
+
+## Notes & history
+
+- [ARGO-MEX-NOTE.md](ARGO-MEX-NOTE.md) — how the Argo/MEX newsletter decoder works
+- [POST-6.7.10-CHANGES.md](POST-6.7.10-CHANGES.md) — everything added after v6.7.10
+- [POST-6.8.2-CHANGES.md](POST-6.8.2-CHANGES.md) — everything added after v6.8.2
