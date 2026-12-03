@@ -83,7 +83,7 @@ decrypted and surfaced instead of acked-and-dropped:
 - `test/ported-updates.test.mjs` (12 tests): version pin, refusal classifier, bisection
   isolation, non-refusal rethrow, recipient filtering, edit round-trip + input validation,
   disconnect classification, backoff bounds, health tracker, view-once detection.
-- Full suite: 30/30 green (`test/argo-metadata.test.mjs` unchanged).
+- Full suite: 41/41 green (18 argo + 12 ported + 11 new).
 
 ## Document history
 

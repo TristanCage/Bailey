@@ -12,6 +12,7 @@ import { SessionHealthTracker } from '../lib/Utils/session-health.js';
 import { LIDMappingStore } from '../lib/Signal/lid-mapping.js';
 import { version as defaultsVersion } from '../lib/Defaults/index.js';
 import { proto } from '../WAProto/index.js';
+import { aesEncryptGCM, hmacSign } from '../lib/Utils/crypto.js';
 const libDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'lib');
 
 test('01 newsletter upload URL carries thumb and transcode params', () => {
@@ -116,4 +117,27 @@ test('09 supervisor reconnects on reset but not on logout', async () => {
 test('10 view-once detection covers ptv and ignores bare media', () => {
     assert.equal(isViewOnceMessage({ viewOnceMessageV2: { message: { ptvMessage: {} } } }), true);
     assert.equal(isViewOnceMessage({ videoMessage: {} }), false);
+});
+
+test('11 MESSAGE_EDIT decrypts through the live secret-message path', async () => {
+    const { decryptSecretEncryptedMessage } = await import('../lib/Utils/process-message.js');
+    const messageSecret = Buffer.from(Array.from({ length: 32 }, (_, i) => i));
+    const info = Buffer.concat([Buffer.from('M1'), Buffer.from('1@s.whatsapp.net'), Buffer.from('1@s.whatsapp.net'), Buffer.from('Message Edit'), new Uint8Array([1])]);
+    const key = hmacSign(info, hmacSign(messageSecret, new Uint8Array(32), 'sha256'), 'sha256');
+    const iv = Buffer.alloc(12, 3);
+    const encPayload = aesEncryptGCM(proto.Message.encode({ conversation: 'live edit' }).finish(), key, iv, new Uint8Array(0));
+    const out = await decryptSecretEncryptedMessage({
+        secretEncType: proto.Message.SecretEncryptedMessage.SecretEncType.MESSAGE_EDIT,
+        targetMessageKey: { id: 'M1', remoteJid: '1@s.whatsapp.net', fromMe: true },
+        encPayload,
+        encIv: iv
+    }, {
+        getMessage: async () => ({ messageContextInfo: { messageSecret } }),
+        signalRepository: { lidMapping: { getPNForLID: async () => null, getLIDForPN: async () => null } },
+        meId: '1@s.whatsapp.net',
+        meLid: undefined,
+        msgKey: { remoteJid: '1@s.whatsapp.net', fromMe: true, id: 'M9' },
+        logger: undefined
+    });
+    assert.equal(out?.conversation, 'live edit');
 });
