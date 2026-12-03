@@ -83,3 +83,7 @@ decrypted and surfaced instead of acked-and-dropped:
   isolation, non-refusal rethrow, recipient filtering, edit round-trip + input validation,
   disconnect classification, backoff bounds, health tracker, view-once detection.
 - Full suite: 30/30 green (`test/argo-metadata.test.mjs` unchanged).
+
+## Document history
+
+> *Created 19:32 Thursday Dec 2026 — v6.8.3 release notes.*

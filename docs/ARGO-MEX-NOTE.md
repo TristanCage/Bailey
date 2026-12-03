@@ -99,3 +99,10 @@ and a genuine SelfDescribing payload. Run:
 ```
 yarn node --test test/argo-metadata.test.mjs
 ```
+
+## Document history
+
+> *Created 09:10 Wednesday Nov 2026 — handle Argo newsletter metadata and refresh query ID.*
+> *Edited 09:29 Wednesday Nov 2026 — send complete newsletter metadata variables.*
+> *Edited 10:18 Wednesday Nov 2026 — decode Argo MEX responses with the newsletter wire schema.*
+> *Edited 10:21 Wednesday Nov 2026 — record live Argo newsletter verification.*

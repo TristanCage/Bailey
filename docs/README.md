@@ -32,3 +32,13 @@ Full user docs for `@tristancage/baileys`. Start here, then open a topic page:
 - [ARGO-MEX-NOTE.md](ARGO-MEX-NOTE.md) — how the Argo/MEX newsletter decoder works
 - [POST-6.7.10-CHANGES.md](POST-6.7.10-CHANGES.md) — everything added after v6.7.10
 - [POST-6.8.2-CHANGES.md](POST-6.8.2-CHANGES.md) — everything added after v6.8.2
+
+## Edit convention
+
+Every change to a docs page gets a stamp on the next line, so readers (and agents)
+can tell what is old and what is new:
+
+> *Edited 19:42 Thursday Dec 2026 — what changed, in one line.*
+
+Each page keeps a `## Document history` footer with the full stamp trail (rebuilt
+from git history where needed).

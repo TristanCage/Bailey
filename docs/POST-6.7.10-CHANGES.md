@@ -242,3 +242,11 @@ before the 6.7.10 bump.
 - Added `test/argo-metadata.test.mjs` with the real 498-byte live payload, JSON regression,
   and error handling
 
+## Document history
+
+> *Created 18:52 Friday Nov 2026 — full README and track docs directory.*
+> *Edited 19:23 Monday Nov 2026 — skip delivery receipts for view-once messages.*
+> *Edited 09:10 Wednesday Nov 2026 — handle Argo newsletter metadata and refresh query ID.*
+> *Edited 09:29 Wednesday Nov 2026 — send complete newsletter metadata variables, keep version at 6.8.0.*
+> *Edited 10:18 Wednesday Nov 2026 — decode Argo MEX responses with the newsletter wire schema.*
+
