@@ -158,5 +158,6 @@ const host = await sock.getMediaHost();                        // live host from
 
 ## Document history
 
-> *Created 19:10 Thursday Dec 2026 — wiki-style docs folder.*
-> *Edited 19:55 Thursday Dec 2026 — merged scheduler, builders, extras, USync, core notes from POST-6.7.10-CHANGES.md (removed).*
+> *Created 19:39 Thursday Dec 2026 — wiki-style docs folder.*
+> *Edited 19:44 Thursday Dec 2026 — merged scheduler, builders, extras, USync, core notes from POST-6.7.10-CHANGES.md (removed).*
+> *Edited 19:50 Thursday Dec 2026 — friendlier wording.*

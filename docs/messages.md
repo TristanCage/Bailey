@@ -29,8 +29,9 @@ await sock.sendMessage(jid, { image: { url: 'https://example.com/a.jpg' }, spoil
 View-once media is tagged `<meta view_once="true"/>` automatically. Use
 `isViewOnceMessage(content)` to test content before sending.
 
-Group sends tolerate dead devices: a companion whose prekeys are refused (404/406)
-is skipped via budgeted bisection instead of failing the whole send.
+Group sends are forgiving about dead devices: if one companion device can't be
+reached and the server refuses its keys, that device is skipped and everyone
+else still gets the message, instead of the whole send failing.
 
 ## Receiving
 
@@ -75,8 +76,8 @@ Encrypted edits never count as new messages (`isRealMessage` excludes them).
 
 ## Receipts
 
-`messages.update` carries `{ status }` only. Delivery/read/play times arrive separately
-(seconds, not message timestamps):
+`messages.update` carries `{ status }` only. The actual delivery, read, and play
+times arrive in a separate event, measured in seconds:
 
 ```js
 sock.ev.on('message-receipt.update', updates => {
@@ -94,3 +95,8 @@ await sock.sendMessage(jid, { delete: msg.key });          // delete for everyon
 await sock.readMessages([msg.key]);                       // mark read
 await sock.sendPresenceUpdate('composing', jid);          // composing | recording | paused
 ```
+
+## Document history
+
+> *Created 19:39 Thursday Dec 2026 — wiki-style docs folder.*
+> *Edited 19:50 Thursday Dec 2026 — friendlier wording (receipts, dead-device sends).*

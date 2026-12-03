@@ -67,7 +67,8 @@ decrypted and surfaced instead of acked-and-dropped:
 ### Connection health utilities (`lib/Utils/connection-resilience.js`, `lib/Utils/session-health.js`)
 - `evaluateDisconnect` (fatal-vs-retryable decision table), `calculateReconnectBackoff`,
   `ReconnectionSupervisor`, `SessionHealthTracker` (HEALTHY/DEGRADED/UNHEALTHY + score).
-  Exported, opt-in — **not** wired into the socket lifecycle yet. (Source: mfsavana-baileys.)
+  Exported and optional — not wired into the socket lifecycle yet, so nothing changes
+  unless you use them. (Source: mfsavana-baileys.)
 
 ### View-once send correctness (`lib/Utils/messages.js`, `lib/Socket/messages-send.js`, `lib/Utils/decode-wa-message.js`)
 - `isViewOnceMessage` (ephemeral-aware, media-only wrappers); outbound stanzas tagged
@@ -87,3 +88,4 @@ decrypted and surfaced instead of acked-and-dropped:
 ## Document history
 
 > *Created 19:32 Thursday Dec 2026 — v6.8.3 release notes.*
+> *Edited 19:50 Thursday Dec 2026 — friendlier wording.*

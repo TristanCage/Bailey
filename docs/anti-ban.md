@@ -1,4 +1,4 @@
-# Anti-Ban Toolkit (opt-in)
+# Anti-Ban Toolkit (Optional)
 
 Nothing runs unless you call `wrapSocket()` or instantiate a class.
 
@@ -18,7 +18,7 @@ sock.antiban.rateLimiter.stats();
 sock.antiban.unwire();
 ```
 
-Standalone pieces (import and use à la carte):
+Standalone pieces you can import and use on their own:
 
 - `RateLimiter` — per-minute/hour/day caps with Gaussian-jittered delays
 - `WarmUp` — ramp new accounts up over days
@@ -28,5 +28,9 @@ Standalone pieces (import and use à la carte):
   in [connection.md](connection.md))
 - `HumanEntropy` — defensible timing jitter
 
-Deliberately excluded: stealth connects, device fingerprint spoofing, fake-typo
-injectors, content variators — ban-evasion spoofing is out of scope.
+We left these out on purpose — ban-evasion spoofing is out of scope:
+
+## Document history
+
+> *Created 19:39 Thursday Dec 2026 — wiki-style docs folder.*
+> *Edited 19:50 Thursday Dec 2026 — friendlier wording (Optional toolkit, plain-English exclusions).*

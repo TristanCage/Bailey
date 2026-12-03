@@ -51,4 +51,4 @@ the result exposes `thumbnailDirectPath` / `thumbnailSha256`.
 ## Document history
 
 > *Created 19:10 Thursday Dec 2026 — wiki-style docs folder.*
-> *Edited 19:55 Thursday Dec 2026 — Argo reference moved to argo.md.*
+> *Edited 19:44 Thursday Dec 2026 — Argo reference moved to argo.md.*

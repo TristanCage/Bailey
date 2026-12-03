@@ -19,7 +19,7 @@ Full user docs for `@tristancage/baileys`. Start here, then open a topic page:
 - [channels.md](channels.md) — newsletters: follow, list, metadata, react, admin ops
 - [status.md](status.md) — send and receive Status updates, group/channel status
 - [groups.md](groups.md) — groups, communities, participants, invites
-- [anti-ban.md](anti-ban.md) — opt-in rate limiting, warmup, guards, human entropy
+- [anti-ban.md](anti-ban.md) — optional rate limiting, warmup, guards, human entropy
 
 ## Advanced
 
@@ -41,3 +41,8 @@ can tell what is old and what is new:
 
 Each page keeps a `## Document history` footer with the full stamp trail (rebuilt
 from git history where needed).
+
+## Document history
+
+> *Created 19:39 Thursday Dec 2026 — wiki-style docs folder.*
+> *Edited 19:50 Thursday Dec 2026 — friendlier wording.*

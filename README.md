@@ -56,7 +56,7 @@ examples. Start at the [docs index](docs/README.md):
 
 **Core** — [connection](docs/connection.md) (lifecycle, reconnect, health) · [messages](docs/messages.md) (send/receive, media, edits, receipts) · [events](docs/events.md) (every socket event)
 
-**Features** — [channels](docs/channels.md) (newsletters) · [status](docs/status.md) (send + receive Stories) · [groups](docs/groups.md) · [anti-ban](docs/anti-ban.md) (opt-in toolkit)
+**Features** — [channels](docs/channels.md) (newsletters) · [status](docs/status.md) (send + receive Stories) · [groups](docs/groups.md) · [anti-ban](docs/anti-ban.md) (optional safety toolkit)
 
 **Advanced** — [advanced.md](docs/advanced.md) (username API, buttons/Flows, rich messages, A2UI, store, search, spam reporting, debugging)
 

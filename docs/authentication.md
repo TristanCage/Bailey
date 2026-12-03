@@ -51,10 +51,15 @@ const single = await useSingleFileAuthState('./auth.json');
 // SQLite (bun:sqlite, node:sqlite or better-sqlite3)
 const sqlite = await useSqliteAuthState('./auth.db');
 
-// Keyv (requires: npm i keyv plus an adapter, e.g. @keyv/redis)
+// Keyv (you will need: npm i keyv plus an adapter, for example @keyv/redis)
 const keyv = await useKeyvAuthState('session-id', keyvInstance);
 ```
 
 Sessions persist LID mappings, device lists, and signal state — reusing a backend
 means no re-scan on restart. If the account is logged out server-side
 (`DisconnectReason.loggedOut`), delete the stored session and pair again.
+
+## Document history
+
+> *Created 19:39 Thursday Dec 2026 — wiki-style docs folder.*
+> *Edited 19:50 Thursday Dec 2026 — friendlier wording.*
