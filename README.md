@@ -70,6 +70,13 @@ Quote and mention:
 await sock.sendMessage(jid, { text: '@user hello' , mentions: ['1234567890@s.whatsapp.net'] }, { quoted: msg });
 ```
 
+Animated (Lottie) stickers and view-once-style spoilers:
+
+```js
+await sock.sendMessage(jid, { sticker: { url: 'https://example.com/a.json' }, isLottie: true });
+await sock.sendMessage(jid, { image: { url: 'https://example.com/a.jpg' }, spoiler: true });
+```
+
 Download incoming media:
 
 ```js
@@ -233,6 +240,32 @@ sock.ev.on('newsletter.status', status => console.log(status));
 ```
 
 `STATUS_BACKGROUNDS` and `STATUS_FONTS` are exported for text styling.
+
+### Receiving statuses
+
+Contacts' statuses arrive on the normal `messages.upsert` stream with
+`remoteJid === 'status@broadcast'` — decrypted, cleaned, and acked automatically:
+
+```js
+sock.ev.on('messages.upsert', ({ messages }) => {
+  for (const msg of messages) {
+    if (msg.key.remoteJid !== 'status@broadcast') continue;
+    console.log('status from', msg.key.participant, 'view-once:', !!msg.key.isViewOnce);
+  }
+});
+```
+
+Group statuses are wrapped in `groupStatusMessageV2` and undecryptable ones trigger a
+retry request automatically. Channel statuses still emit `newsletter.status` separately.
+
+View-once detection helper (also used for the outbound `<meta view_once="true"/>` tag,
+which is added automatically when you send view-once media):
+
+```js
+import { isViewOnceMessage } from '@tristancage/baileys';
+
+isViewOnceMessage({ viewOnceMessageV2: { message: { imageMessage: {} } } }); // true
+```
 
 ## Rich Messages
 
@@ -484,6 +517,29 @@ sock.antiban.unwire();
 Standalone classes: `RateLimiter`, `WarmUp`, `GroupOperationGuard`, `TimelockGuard`,
 `ReconnectThrottle`, `HumanEntropy`, plus `classifyGroupOpError`.
 
+## Connection Health (opt-in)
+
+```js
+import { evaluateDisconnect, ReconnectionSupervisor, SessionHealthTracker } from '@tristancage/baileys';
+
+// fatal-vs-retryable classification for any disconnect error
+const decision = evaluateDisconnect(err);
+// { shouldReconnect, isFatal, isLoggedOut, reason, statusCode }
+if (!decision.shouldReconnect) console.log('do not reconnect:', decision.reason);
+
+// guarded reconnect loop (dedupes burst disconnects, capped backoff with jitter)
+const supervisor = new ReconnectionSupervisor({ maxRetries: 10, baseDelayMs: 2000, maxDelayMs: 30000 });
+supervisor.onConnected();                                            // reset on open
+supervisor.handleDisconnect(err, () => sock.connect?.() ?? sock.ws?.connect?.());
+
+// point-in-time health report
+const health = new SessionHealthTracker(state, (node, ms) => sock.query(node, ms));
+health.updateConnection('open');
+health.recordMessageReceived();
+const report = await health.checkHealth();
+// { status: 'HEALTHY' | 'DEGRADED' | 'UNHEALTHY', score, latencyMs, memoryUsage, diagnosticMessages, ... }
+```
+
 ## Chat Modifications
 
 ```js
@@ -511,12 +567,35 @@ await sock.communityCreate('Name', 'Description');
 
 ```js
 await sock.newsletterCreate('Name', 'Description');
-await sock.newsletterMetadata('jid');
+await sock.newsletterMetadata('jid', '1203...@newsletter');       // 'jid' or 'invite'
 await sock.newsletterFollow(jid);
+await sock.newsletterUnfollow(jid);
 await sock.newsletterMute(jid);
+await sock.newsletterUnmute(jid);
 await sock.newsletterUpdateName(jid, 'New name');
 await sock.newsletterUpdateDescription(jid, 'New description');
+await sock.newsletterUpdatePicture(jid, buffer);
+await sock.newsletterRemovePicture(jid);
+await sock.newsletterReactMessage(jid, serverId, '👍');
+await sock.newsletterMarkViewed(jid, [serverId]);
+await sock.newsletterSubscribers(jid);                            // subscriber count
+await sock.newsletterAdminCount(jid);
+await sock.newsletterChangeOwner(jid, newOwnerJid);
+await sock.newsletterDemote(jid, userJid);
+await sock.newsletterDelete(jid);
+await sock.newsletterFetchMessages(jid, 20);                      // recent channel messages
+
+// every channel this account follows (live Argo-decoded metadata)
+const followed = await sock.newsletterListSubscribed();
+for (const ch of followed) console.log(ch.id, ch.thread_metadata?.name?.text);
 ```
+
+Admin/join/leave/state changes arrive as events: `newsletter-participants.update`,
+`newsletter-settings.update`, `newsletter-state.update`, `newsletter.update`.
+
+Channel media uploads request server-side thumbnails (`server_thumb_gen=1`) and
+transcodes (`server_transcode=1` for video/gif/ptv) automatically, and expose
+`thumbnailDirectPath` / `thumbnailSha256` from the upload result.
 
 ## Chat State & Receipts
 
@@ -526,6 +605,18 @@ await sock.sendPresenceUpdate('available');       // available | unavailable | c
 await sock.presenceSubscribe(jid);
 await sock.fetchStatus(jid);
 await sock.profilePictureUrl(jid, 'image');
+```
+
+Receipt timing: `messages.update` carries `{ status }` only. The actual delivery/read/play
+times arrive separately (seconds, not message timestamps):
+
+```js
+sock.ev.on('message-receipt.update', updates => {
+  for (const { key, receipt } of updates) {
+    const { userJid, receiptTimestamp, readTimestamp, playedTimestamp } = receipt;
+    console.log(key.id, userJid, receiptTimestamp ?? readTimestamp ?? playedTimestamp);
+  }
+});
 ```
 
 ## Account & Privacy
@@ -544,7 +635,8 @@ await sock.fetchNewChatMessageCap();              // new-chat quota/usage
 ```js
 import {
   captureEventStream, readAndEmitEventStream, ProtocolDebug,
-  createZip, crc32, isStringNullOrEmpty, makeInMemoryStore
+  createZip, crc32, isStringNullOrEmpty, makeInMemoryStore,
+  decryptMessageEdit, isEncryptedMessageEdit
 } from '@tristancage/baileys';
 
 captureEventStream(sock.ev, './events.jsonl');
@@ -554,6 +646,25 @@ const debug = new ProtocolDebug({ protocolDebug: true, protocolDebugDir: './logs
 debug.startup(config);
 debug.append('frames.jsonl', { node });
 ```
+
+Edited (encrypted) messages: detect and decrypt with the sender's message secret:
+
+```js
+import { normalizeMessageContent } from '@tristancage/baileys';
+
+const content = normalizeMessageContent(msg.message);
+if (isEncryptedMessageEdit(content)) {
+  const edited = decryptMessageEdit(content.secretEncryptedMessage, {
+    originalSenderJid: msg.key.participant || msg.key.remoteJid,
+    originalMsgId: msg.key.id,
+    messageSecret: msg.messageSecret,   // 32-byte secret from the original message
+    editorJid: msg.key.participant || msg.key.remoteJid,
+  });
+}
+```
+
+Group sends also tolerate dead devices automatically: a companion whose prekeys are
+refused (404/406) is skipped via budgeted bisection instead of failing the whole send.
 
 ## Events
 
@@ -565,13 +676,16 @@ messages.delete     messages.reaction   message-receipt.update
 chats.upsert        chats.update        chats.delete        contacts.upsert
 contacts.update     groups.upsert       groups.update       group-participants.update
 presence.update     blocklist.set       blocklist.update    lid-mapping.update
-newsletter.status   message-capping.update                  account-reachout-timelock.update
+newsletter.status   newsletter.update   newsletter-state.update
+newsletter-participants.update          newsletter-settings.update
+message-capping.update                  account-reachout-timelock.update
 messaging-history.set
 ```
 
 ## Changelog
 
-See [docs/POST-6.7.10-CHANGES.md](docs/POST-6.7.10-CHANGES.md) for everything added after v6.7.10.
+See [docs/POST-6.7.10-CHANGES.md](docs/POST-6.7.10-CHANGES.md) for everything added after v6.7.10,
+and [docs/POST-6.8.2-CHANGES.md](docs/POST-6.8.2-CHANGES.md) for everything after v6.8.2.
 
 ## Disclaimer
 
