@@ -35,8 +35,6 @@ export type WAMessageKey = proto.IMessageKey & {
     server_id?: string;
     addressingMode?: string;
     isViewOnce?: boolean;
-    /** set on channel statuses delivered as top-level <status> stanzas (whatsmeow a2381054) */
-    isNewsletterStatus?: boolean;
     /**
      * set when the stanza marks a group status: a <status> from a group, or <meta is_group_status="true">.
      * Add-ons (reactions, comments) on a group status carry it too; a post also wraps its content in
