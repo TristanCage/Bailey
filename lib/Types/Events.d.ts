@@ -162,6 +162,16 @@ export type BaileysEventMap = {
         id: string;
         update: any;
     };
+    'newsletter-state.update': {
+        id: string;
+        state: any;
+        update: any;
+    };
+    'newsletter.update': {
+        id: string;
+        operation: string;
+        update: any;
+    };
     /** Settings and actions sync events */
     'chats.lock': {
         id: string;
