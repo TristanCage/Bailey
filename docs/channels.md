@@ -32,7 +32,7 @@ for (const ch of followed) {
 
 Metadata uses full thread variables (`view_role: 'GUEST'`, images, pinned messages,
 reaction codes, verification) and decodes the Argo wire format — see
-[ARGO-MEX-NOTE.md](ARGO-MEX-NOTE.md).
+[argo.md](argo.md).
 
 ## Channel events
 
@@ -47,3 +47,8 @@ sock.ev.on('newsletter.status', s => console.log(s.text));                      
 
 Channel media uploads request server-side thumbnails and transcodes automatically;
 the result exposes `thumbnailDirectPath` / `thumbnailSha256`.
+
+## Document history
+
+> *Created 19:10 Thursday Dec 2026 — wiki-style docs folder.*
+> *Edited 19:55 Thursday Dec 2026 — Argo reference moved to argo.md.*

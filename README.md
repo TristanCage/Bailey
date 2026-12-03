@@ -60,12 +60,12 @@ examples. Start at the [docs index](docs/README.md):
 
 **Advanced** — [advanced.md](docs/advanced.md) (username API, buttons/Flows, rich messages, A2UI, store, search, spam reporting, debugging)
 
-**Notes & history** — [Argo/MEX decoder](docs/ARGO-MEX-NOTE.md) · [changes after v6.7.10](docs/POST-6.7.10-CHANGES.md) · [changes after v6.8.2](docs/POST-6.8.2-CHANGES.md)
+**Notes & history** — [Argo/MEX decoder](docs/argo.md) · [changes after v6.8.2](docs/POST-6.8.2-CHANGES.md)
 
 ## Changelog
 
-- [Everything added after v6.7.10](docs/POST-6.7.10-CHANGES.md)
 - [Everything added after v6.8.2](docs/POST-6.8.2-CHANGES.md)
+- Older history is folded into the topic pages above
 
 ## Disclaimer
 

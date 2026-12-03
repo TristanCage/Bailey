@@ -113,3 +113,50 @@ const debug = new ProtocolDebug({ protocolDebug: true, protocolDebugDir: './logs
 import { generateVCard, parseVCard, createContactCard, quickContact } from '@tristancage/baileys';
 import { parseJid, normalizePhoneToJid, extractPhoneNumber, getRemoteJidFromMessage } from '@tristancage/baileys';
 ```
+
+## Local message scheduler
+
+In-process queue (separate from server-side scheduling above):
+
+```js
+import { createMessageScheduler } from '@tristancage/baileys';
+
+const scheduler = createMessageScheduler((jid, content) => sock.sendMessage(jid, content));
+const entry = scheduler.scheduleDelay(jid, { text: 'Later' }, 60_000);
+scheduler.cancel(entry.id);
+```
+
+## Modern message builders
+
+Friendly-key builders normalized into protobuf fields (`prepareModernMessageContent`):
+
+- Questions, replies, responses; status quotes, mentions, sticker interactions, notifications
+- Comments, event invites, scheduled call create/edit, poll add-option
+- Newsletter admin/follower invites, status attributions, message associations
+
+## Extras
+
+- Payments: `money`, `buildSplitPayment`, `buildPaymentReminder` (+ readers)
+- Sticker annotations: location/channel/link/music/message stickers, `normalizeStickers`
+- Music messages: `buildMusicMessage`, `isMusicHostAllowed`
+
+## USync & media host
+
+```js
+import { USyncFeatureProtocol } from '@tristancage/baileys';   // encrypt*, voip, multi_agent, bot_eligible
+const host = await sock.getMediaHost();                        // live host from media_conn
+```
+
+## Core notes
+
+- LID-aware addressing throughout (sender-key delivery, device fanout, blocklist);
+  PN↔LID pairs persist in the auth store (`lid-mapping.update` events)
+- App-state sync with fetch retry/backoff and fatal-error classification
+- `fetchNewChatMessageCap()` — new-chat quota/usage via MEX
+- 463 reach-out timelocks surface on `connection.update` as `reachoutTimeLock`
+- Profile-picture tctoken recovery, `WIN_HYBRID` platform support
+
+## Document history
+
+> *Created 19:10 Thursday Dec 2026 — wiki-style docs folder.*
+> *Edited 19:55 Thursday Dec 2026 — merged scheduler, builders, extras, USync, core notes from POST-6.7.10-CHANGES.md (removed).*

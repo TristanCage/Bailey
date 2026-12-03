@@ -29,8 +29,7 @@ Full user docs for `@tristancage/baileys`. Start here, then open a topic page:
 
 ## Notes & history
 
-- [ARGO-MEX-NOTE.md](ARGO-MEX-NOTE.md) — how the Argo/MEX newsletter decoder works
-- [POST-6.7.10-CHANGES.md](POST-6.7.10-CHANGES.md) — everything added after v6.7.10
+- [argo.md](argo.md) — how the Argo/MEX newsletter decoder works
 - [POST-6.8.2-CHANGES.md](POST-6.8.2-CHANGES.md) — everything added after v6.8.2
 
 ## Edit convention
