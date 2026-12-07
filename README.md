@@ -11,13 +11,13 @@ Requires Node.js 20+.
 Latest release from GitHub:
 
 ```bash
-npm install github:TristanCage/Bailey#v6.8.4 --allow-git=all
+npm install github:TristanCage/Bailey#v6.8.5 --allow-git=all
 ```
 
 or with yarn:
 
 ```bash
-yarn add github:TristanCage/Bailey#v6.8.4
+yarn add github:TristanCage/Bailey#v6.8.5
 ```
 
 Details: [docs/installation.md](docs/installation.md).
@@ -64,6 +64,7 @@ examples. Start at the [docs index](docs/README.md):
 
 ## Changelog
 
+- [Everything added after v6.8.4](docs/POST-6.8.4-CHANGES.md)
 - [Everything added after v6.8.3](docs/POST-6.8.3-CHANGES.md)
 - [Everything added after v6.8.2](docs/POST-6.8.2-CHANGES.md)
 - Older history is folded into the topic pages above
