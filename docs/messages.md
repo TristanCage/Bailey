@@ -26,6 +26,29 @@ await sock.sendMessage(jid, { sticker: { url: 'https://example.com/a.json' }, is
 await sock.sendMessage(jid, { image: { url: 'https://example.com/a.jpg' }, spoiler: true });
 ```
 
+Sound stickers (sticker + audio clip, plays on tap):
+
+```js
+await sock.sendMessage(jid, {
+  sticker: { url: 'https://example.com/a.webp' },
+  stickerAudio: { url: 'https://example.com/clip.ogg' },   // ogg opus, mono, 48 kHz
+});
+```
+
+The audio uploads through the normal audio path (`audio/ogg; codecs=opus`), attaches as
+`stickerMessage.audioMessage`, and the whole thing wraps in the `audioStickerMessage`
+envelope clients expect. On receive, the envelope unwraps automatically, so the message
+arrives as a normal sticker — read the clip with:
+
+```js
+import { extractStickerAudio, downloadContentFromMessage } from '@tristancage/baileys';
+
+const audio = extractStickerAudio(msg.message);
+if (audio) {
+  const stream = await downloadContentFromMessage(audio, 'audio');
+}
+```
+
 View-once media is tagged `<meta view_once="true"/>` automatically. Use
 `isViewOnceMessage(content)` to test content before sending.
 
@@ -100,3 +123,4 @@ await sock.sendPresenceUpdate('composing', jid);          // composing | recordi
 
 > *Created 19:39 Thursday Dec 2026 — wiki-style docs folder.*
 > *Edited 19:50 Thursday Dec 2026 — rewrote the receipts and group-send notes.*
+> *Edited 20:40 Thursday Dec 2026 — documented sound stickers.*
