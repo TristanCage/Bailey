@@ -64,6 +64,7 @@ examples. Start at the [docs index](docs/README.md):
 
 ## Changelog
 
+- [Everything added after v6.8.6](docs/POST-6.8.6-CHANGES.md)
 - [Everything added after v6.8.5](docs/POST-6.8.5-CHANGES.md)
 - [Everything added after v6.8.4](docs/POST-6.8.4-CHANGES.md)
 - [Everything added after v6.8.3](docs/POST-6.8.3-CHANGES.md)
