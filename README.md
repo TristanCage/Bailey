@@ -11,13 +11,13 @@ Requires Node.js 20+.
 Latest release from GitHub:
 
 ```bash
-npm install github:TristanCage/Bailey#v6.8.6 --allow-git=all
+npm install github:TristanCage/Bailey#v6.8.7 --allow-git=all
 ```
 
 or with yarn:
 
 ```bash
-yarn add github:TristanCage/Bailey#v6.8.6
+yarn add github:TristanCage/Bailey#v6.8.7
 ```
 
 Details: [docs/installation.md](docs/installation.md).
