@@ -36,6 +36,7 @@ export declare const makeGroupsSocket: (config: SocketConfig) => {
     groupParticipantsUpdate: (jid: string, participants: string[], action: ParticipantAction) => Promise<{
         status: string;
         jid: string | undefined;
+        phoneNumber?: string;
         content: BinaryNode;
     }[]>;
     groupUpdateDescription: (jid: string, description?: string) => Promise<void>;

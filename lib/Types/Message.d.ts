@@ -159,6 +159,8 @@ export type AnyMediaMessageContent = (({
 } | ({
     sticker: WAMediaUpload;
     isAnimated?: boolean;
+    sound?: WAMediaUpload;
+    stickerAudio?: WAMediaUpload;
 } & WithDimensions) | ({
     document: WAMediaUpload;
     mimetype: string;
