@@ -1,13 +1,13 @@
 {
   "name": "@tristancage/baileys",
   "type": "module",
-  "version": "6.8.7",
+  "version": "6.8.8",
   "description": "A WebSockets library for interacting with WhatsApp Web",
   "keywords": [
     "whatsapp",
     "automation"
   ],
-  "homepage": "https://github.com/TristanCage/Bailey/",
+  "homepage": "https://baileys.cypherx.site",
   "repository": {
     "url": "git@github.com:TristanCage/Bailey.git"
   },

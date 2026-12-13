@@ -13,13 +13,13 @@ Requires **Node.js 20+**.
 Latest release from GitHub. This tracks the newest protocol fixes:
 
 ```bash
-npm install github:TristanCage/Bailey#v6.8.3 --allow-git=all
+npm install github:TristanCage/Bailey#v6.8.8 --allow-git=all
 ```
 
 or with yarn:
 
 ```bash
-yarn add github:TristanCage/Bailey#v6.8.3
+yarn add github:TristanCage/Bailey#v6.8.8
 ```
 
 Published npm snapshots, which may lag behind GitHub tags:
