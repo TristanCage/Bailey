@@ -1,6 +1,8 @@
 .DS_Store
 .env
 .yarn/
+.pnp.*
+yarn.lock
 *.tgz
 */.DS_Store
 auth_info*.json
