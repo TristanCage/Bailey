@@ -42,11 +42,6 @@ import { version } from '@tristancage/baileys';
 console.log(version); // [2, 3000, 1057002372]
 ```
 
-### Document history
-
-> *Created 19:39 Thursday Dec 2026 — wiki-style docs folder.*
-> *Edited 19:50 Thursday Dec 2026 — reworded the install lead-ins.*
-
 ## Quickstart
 
 Connect and send your first message in minutes.
@@ -140,11 +135,6 @@ Sessions persist LID mappings, device lists, and signal state — reusing a back
 means no re-scan on restart. If the account is logged out server-side
 (`DisconnectReason.loggedOut`), delete the stored session and pair again.
 
-### Document history
-
-> *Created 19:39 Thursday Dec 2026 — wiki-style docs folder.*
-> *Edited 19:50 Thursday Dec 2026 — rewrote the pairing steps and the Keyv note.*
-
 ## Connection
 
 ### Lifecycle
@@ -212,11 +202,6 @@ const report = await health.checkHealth();
 
 `checkHealth()` pings the server over `w:p`, checks registration, PreKey buffer depth,
 and memory. Subscribe to changes with `health.onStateUpdate(state => …)`.
-
-### Document history
-
-> *Created 19:39 Thursday Dec 2026 — wiki-style docs folder.*
-> *Edited 19:50 Thursday Dec 2026 — reworded the fatal-reconnect and supervisor notes.*
 
 ## Messages
 
@@ -347,43 +332,10 @@ await sock.readMessages([msg.key]);                       // mark read
 await sock.sendPresenceUpdate('composing', jid);          // composing | recording | paused
 ```
 
-### Document history
-
-> *Created 19:39 Thursday Dec 2026 — wiki-style docs folder.*
-> *Edited 19:50 Thursday Dec 2026 — rewrote the receipts and group-send notes.*
-> *Edited 20:40 Thursday Dec 2026 — documented sound stickers.*
-
 ## Events
 
 Every socket event in one place. Bufferable events are held and flushed together,
 as listed in `lib/Utils/event-buffer.js`. The rest emit immediately.
-
-### Document history
-
-> *Created 19:39 Thursday Dec 2026 — wiki-style docs folder.*
-> *Edited 19:50 Thursday Dec 2026 — reworded the bufferable-events intro.*
-
-```
-connection.update   creds.update        messages.upsert     messages.update
-messages.delete     messages.reaction   message-receipt.update
-chats.upsert        chats.update        chats.delete        contacts.upsert
-contacts.update     groups.upsert       groups.update       group-participants.update
-presence.update     blocklist.set       blocklist.update    lid-mapping.update
-newsletter.status   newsletter.update   newsletter-state.update
-newsletter-participants.update          newsletter-settings.update
-newsletter.reaction newsletter.view
-message-capping.update                  account-reachout-timelock.update
-messaging-history.set
-```
-
-Notes:
-
-- `messages.update` carries `{ status }` only — times come via `message-receipt.update`
-  (see [messages.md](#messages)).
-- `messages.upsert` also carries Status updates (`status@broadcast`) — see [status.md](#status-stories).
-- `lid-mapping.update` fires when a PN↔LID pair is learned.
-- `message-capping.update` / `account-reachout-timelock.update` come from MEX
-  notifications; timelock restrictions surface on `connection.update` as `reachoutTimeLock`.
 
 ## Channels (Newsletters)
 
@@ -434,12 +386,6 @@ sock.ev.on('newsletter.status', s => console.log(s.text));                      
 
 Channel media uploads request server-side thumbnails and transcodes automatically;
 the result exposes `thumbnailDirectPath` / `thumbnailSha256`.
-
-### Document history
-
-> *Created 19:10 Thursday Dec 2026 — wiki-style docs folder.*
-> *Edited 19:44 Thursday Dec 2026 — Argo reference moved to argo.md.*
-> *Edited 19:50 Thursday Dec 2026 — reworded the metadata paragraph.*
 
 ## Status / Stories
 
@@ -542,11 +488,6 @@ Standalone pieces you can import and use on their own:
 - `HumanEntropy` — defensible timing jitter
 
 We left these out on purpose — ban-evasion spoofing is out of scope:
-
-### Document history
-
-> *Created 19:39 Thursday Dec 2026 — wiki-style docs folder.*
-> *Edited 19:50 Thursday Dec 2026 — retitled the toolkit, rewrote the intro and exclusions.*
 
 ## Advanced
 
@@ -718,15 +659,6 @@ const host = await sock.getMediaHost();                        // live host from
 - 463 reach-out timelocks surface on `connection.update` as `reachoutTimeLock`
 - Profile-picture tctoken recovery, `WIN_HYBRID` platform support
 
-### Document history
-
-> *Created 19:39 Thursday Dec 2026 — wiki-style docs folder.*
-> *Edited 19:44 Thursday Dec 2026 — merged scheduler, builders, extras, USync, core notes from POST-6.7.10-CHANGES.md (removed).*
-> *Edited 19:50 Thursday Dec 2026 — reworded the scheduler intro.*
-> *Edited 21:30 Thursday Dec 2026 — noted button rendering on phone apps.*
-> *Edited 21:10 Thursday Dec 2026 — noted the copy-code server rejection.*
-> *Edited 21:25 Thursday Dec 2026 — copy buttons use the mixed hosted shape.*
-
 ## Argo / MEX newsletter decoding
 
 Some MEX queries answer with binary **Argo** (`<result format="argo">`) instead of
@@ -780,11 +712,6 @@ payload. Run:
 ```
 yarn node --test test/argo-metadata.test.mjs
 ```
-
-### Document history
-
-> *Created 19:55 Thursday Dec 2026 — distilled from ARGO-MEX-NOTE.md (removed).*
-> *Edited 19:50 Thursday Dec 2026 — reworded the wire-format intro.*
 
 ## Changelog
 
@@ -864,11 +791,6 @@ Web and Business apps showed fine. The cause was the `<biz>` stanza node:
   presence name guard.
 - Full suite: 72/72 green.
 
-#### Document history
-
-> *Created 21:30 Thursday Dec 2026 — button rendering fix.*
-> *Edited 21:40 Thursday Dec 2026 — added themes, retry budget, view-once recovery, poll and presence fixes.*
-
 ### Changes after v6.8.5
 
 > **Release notes:** this document tracks everything added after v6.8.5. **v6.8.6** is the
@@ -922,10 +844,6 @@ Web and Business apps showed fine. The cause was the `<biz>` stanza node:
   unwrapping, quoted chat handling, channel create guards, group phone numbers.
 - Full suite: 55/55 green.
 
-#### Document history
-
-> *Created 21:20 Thursday Dec 2026 — v6.8.6 release notes.*
-
 ### Changes after v6.8.4
 
 > **Release notes:** this document tracks everything added after v6.8.4. **v6.8.5** is the
@@ -955,10 +873,6 @@ November 2026), now supported for sending and receiving:
   regression.
 - Full suite: 46/46 green (18 argo + 12 ported + 11 new + 5 sound).
 
-#### Document history
-
-> *Created 21:00 Thursday Dec 2026 — v6.8.5 release notes.*
-
 ### Changes after v6.8.3
 
 > **Release notes:** this document tracks everything added after v6.8.3. **v6.8.4** is the
@@ -982,10 +896,6 @@ November 2026), now supported for sending and receiving:
 #### 2. Tests
 
 - Full suite: 41/41 green (18 argo + 12 ported + 11 new).
-
-#### Document history
-
-> *Created 20:05 Thursday Dec 2026 — v6.8.4 release notes.*
 
 ### Changes after v6.8.2
 
@@ -1073,11 +983,6 @@ decrypted and surfaced instead of acked-and-dropped:
   isolation, non-refusal rethrow, recipient filtering, edit round-trip + input validation,
   disconnect classification, backoff bounds, health tracker, view-once detection.
 - Full suite: 41/41 green (18 argo + 12 ported + 11 new).
-
-#### Document history
-
-> *Created 19:32 Thursday Dec 2026 — v6.8.3 release notes.*
-> *Edited 19:50 Thursday Dec 2026 — reworded the health note, rewrote source credits as thanks.*
 
 ## Disclaimer
 
