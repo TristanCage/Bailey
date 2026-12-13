@@ -289,6 +289,31 @@ const buffer = await downloadMediaMessage(msg, 'buffer', {});
 Only `mmg.whatsapp.net` URLs are trusted; anything else is rebuilt from `directPath`,
 so unresolvable placeholder hosts never break downloads.
 
+### View-once recovery
+
+Some view-once messages arrive without media keys (the "unavailable" stub). `handleViewOnce`
+downloads keyed ones directly and recovers the rest from the sender's own keyed copy:
+
+```js
+import { handleViewOnce } from '@tristancage/baileys';
+
+const handler = handleViewOnce(sock, {
+  onViewOnce: async ({ buffer, type, sender, chatJid, via }) => {
+    console.log('View-once recovered:', type, 'from', sender, 'via', via);
+    await sock.sendMessage(chatJid, { image: buffer });
+  },
+  onError: (error, message) => console.error('View-once failed:', error.message),
+});
+
+// later, to stop listening:
+handler.stop();
+```
+
+Sender copies are cached for 24 hours, so a view-once can still be retrieved later with
+`handler.getSenderCopy(senderJid, type)` / `handler.downloadSenderCopy(senderJid, type)`
+even if WhatsApp has since deleted the media. One-off helpers: `getViewOnceMedia(content)`
+detects view-once media, `downloadViewOnceMessage(sock, message)` downloads a single one.
+
 ### Edits
 
 Encrypted edits are detectable and decryptable (needs the 32-byte secret of the
@@ -331,6 +356,134 @@ await sock.sendMessage(jid, { delete: msg.key });          // delete for everyon
 await sock.readMessages([msg.key]);                       // mark read
 await sock.sendPresenceUpdate('composing', jid);          // composing | recording | paused
 ```
+
+## Buttons & Interactive
+
+All senders return the message key. `ai` defaults to `false` on all senders.
+
+### Quick reply buttons
+
+```js
+import { sendButtons, sendFooterOnly, sendRequestPhoneNumber } from '@tristancage/baileys';
+
+await sendButtons(sock, jid, {
+  text: 'Pick one:', footer: 'Tap a button',
+  buttons: [{ id: 'yes', displayText: 'Yes ✅' }, { id: 'no', displayText: 'No ❌' }],
+  mentions: ['1234567890@s.whatsapp.net'],
+});
+
+// text with only a footer and no buttons
+await sendFooterOnly(sock, jid, { text: 'Heads up', footer: 'One-way announcement' });
+
+// ask the recipient to share their phone number as a native prompt
+await sendRequestPhoneNumber(sock, jid);
+```
+
+### Call-to-action buttons
+
+```js
+import { sendUrlButtons, sendCopyButtons, sendCallButtons } from '@tristancage/baileys';
+
+await sendUrlButtons(sock, jid, {
+  text: 'Links:',
+  buttons: [{ displayText: 'Open 🌐', url: 'https://example.com' }],
+});
+await sendCopyButtons(sock, jid, {
+  text: 'Your code:',
+  buttons: [{ displayText: 'Copy 📋', copyCode: 'SAVE20' }],
+});
+await sendCallButtons(sock, jid, {
+  text: 'Call us:',
+  buttons: [{ displayText: 'Call 📞', phoneNumber: '+1234567890' }],
+});
+```
+
+### Lists
+
+```js
+import { sendList, sendInteractiveList } from '@tristancage/baileys';
+
+// classic list message
+await sendList(sock, jid, {
+  text: 'Choose:',
+  buttonText: 'Open Menu',
+  sections: [{
+    title: 'Options',
+    rows: [{ id: 'a', title: 'Option A' }, { id: 'b', title: 'Option B' }],
+  }],
+});
+
+// same menu as a native-flow single-select button
+await sendInteractiveList(sock, jid, {
+  text: 'Choose:',
+  buttonText: 'Open Menu',
+  sections: [{ title: 'Options', rows: [{ id: 'a', title: 'Option A' }] }],
+});
+```
+
+### Mixed buttons
+
+Combine any button kinds in one message with the builders:
+
+```js
+import { sendInteractive, quickReply, ctaUrl, ctaCopy, ctaCall, singleSelectButton } from '@tristancage/baileys';
+
+await sendInteractive(sock, jid, {
+  text: 'Choose an action:',
+  buttons: [
+    quickReply('buy', 'Buy 🛒'),
+    ctaUrl('Store 🏪', 'https://shop.example.com'),
+    ctaCopy('Copy 📋', 'PROMO'),
+    ctaCall('Call 📞', '+1234567890'),
+    singleSelectButton('Menu', [{ title: 'A', rows: [{ id: 'a', title: 'Option A' }] }]),
+  ],
+});
+```
+
+### Polls
+
+```js
+import { sendPoll } from '@tristancage/baileys';
+
+await sendPoll(sock, jid, {
+  name: 'Best color?',
+  options: ['Red', 'Blue', 'Green'],
+  selectableOptionsCount: 1,
+});
+```
+
+Votes arrive as ordinary messages (`pollUpdateMessage`). Aggregate them with the exported `getAggregateVotesInPollMessage({ message, pollUpdates }, meId)` helper.
+
+### Reading replies
+
+```js
+import { getButtonReplyId, getListReplyId } from '@tristancage/baileys';
+
+sock.ev.on('messages.upsert', ({ messages }) => {
+  for (const msg of messages) {
+    const buttonId = getButtonReplyId(msg.message);
+    if (buttonId) console.log('button:', buttonId);
+    const rowId = getListReplyId(msg.message);
+    if (rowId) console.log('list row:', rowId);
+  }
+});
+```
+
+Raw native-flow replies also arrive as `interactiveResponseMessage` with `nativeFlowResponseMessage.paramsJson`.
+
+### How rendering works
+
+Buttons and lists carry a `<biz>` node so phone apps render them. The flow name is
+derived from your first button, and lists plus legacy button messages are sent as
+from a hosted business, which is the form regular WhatsApp on Android and iOS
+renders. Recipients see a "secure service from Meta" notice on those. Native flow
+buttons keep the plain node and show no notice.
+
+Copy-code buttons (`cta_copy`) need the generic `mixed` hosted shape: the server
+rejects the per-type flow name with error 405 and the message never arrives.
+With the mixed hosted node the message is delivered everywhere and the button
+renders on WhatsApp Web. Phone apps show the text without the button, so include
+the code itself in the message body for phone users.
 
 ## Events
 
@@ -434,6 +587,62 @@ retry request automatically. Channel text statuses emit `newsletter.status` sepa
 Existing `status@broadcast` filters keep working — they now match real decrypted
 content instead of nothing.
 
+### Group status
+
+Post to a group's status tab (group admins can post in most groups):
+
+```js
+await sock.sendGroupStatus(groupJid, { text: 'Group update' });
+await sock.sendGroupStatus(groupJid, { image: { url: 'https://example.com/a.jpg' }, caption: 'New product' });
+```
+
+Incoming group statuses arrive in `messages.upsert` wrapped in `groupStatusMessageV2`,
+with `msg.key.isGroupStatus === true` and the poster in `msg.key.participant`.
+React to one by passing its key to a reaction (see [Reactions](#reactions)).
+
+### Channel status
+
+Post a text status and presence to a channel you admin:
+
+```js
+await sock.sendChannelStatus(channelJid, { text: 'Channel update' });
+await sock.sendChannelStatus(channelJid, { extendedTextMessage: { text: 'Styled', backgroundArgb: 3447003, font: 1 } });
+```
+
+Incoming channel text statuses arrive as `newsletter.status` events (not
+`messages.upsert`), carrying `channelJid`, `text`, `type`, `serverId`,
+`messageTimestamp`, `offline`, `backgroundArgb`, `font` and the decoded `message`.
+
+## Reactions
+
+React to any message, and remove the reaction with an empty string:
+
+```js
+await sock.sendMessage(jid, { react: { text: '🔥', key: msg.key } });
+await sock.sendMessage(jid, { react: { text: '', key: msg.key } });   // remove
+```
+
+Reactions arrive on their own event — `key` is the message reacted to, and
+`reaction.key` identifies who reacted:
+
+```js
+sock.ev.on('messages.reaction', updates => {
+  for (const { key, reaction } of updates) {
+    console.log(key.id, 'reacted with', JSON.stringify(reaction.text), 'by', reaction.key?.participant || reaction.key?.remoteJid);
+  }
+});
+```
+
+Stored messages carry an aggregated `reactions` list (one entry per person).
+Group status reactions work the same way — pass the group status message's key.
+Channel reactions are separate:
+
+```js
+await sock.newsletterReactMessage(channelJid, serverId, '🔥');
+await sock.newsletterMarkViewed(channelJid, [serverId]);
+sock.ev.on('newsletter.reaction', r => console.log(r.id, r.reaction.code, r.reaction.count));
+```
+
 ## Groups & Communities
 
 ```js
@@ -456,6 +665,17 @@ sock.ev.on('group-participants.update', u => console.log(u.action, u.participant
 ```
 
 See [messages.md](#messages) for sender-key group sends and prekey-refusal tolerance.
+
+### Chat themes & wallpapers
+
+Restyle a chat for everyone (group admins can set group themes; in DMs it applies to your side):
+
+```js
+await sock.setChatTheme(groupJid, 'dark-green');                        // built-in color scheme id
+await sock.setChatThemeColor(groupJid, { colorLight: '#FF69B4', colorDark: '#7A1F5C', isDoodleEnabled: true });
+await sock.setChatWallpaper(groupJid, imageBuffer, { dimLevel: 0.3 });  // buffer, { url }, or pre-uploaded media
+await sock.clearChatTheme(groupJid);
+```
 
 ## Anti-Ban Toolkit
 
@@ -510,41 +730,6 @@ await sock.fetchContactUsernames('1234567890@s.whatsapp.net');
 Username ↔ JID mappings persist in the auth store and auto-populate from incoming
 messages, group updates, and lookups.
 
-### Interactive buttons, lists, polls
-
-```js
-import {
-  sendButtons, sendUrlButtons, sendCopyButtons, sendCallButtons,
-  sendList, sendInteractiveList, sendPoll, sendFooterOnly, sendInteractive,
-  getButtonReplyId, getListReplyId,
-  quickReply, ctaUrl, ctaCopy, ctaCall, singleSelectButton
-} from '@tristancage/baileys';
-
-await sendButtons(sock, jid, {
-  text: 'Pick one:', footer: 'Tap a button',
-  buttons: [{ id: 'yes', displayText: 'Yes ✅' }, { id: 'no', displayText: 'No ❌' }],
-});
-await sendPoll(sock, jid, { name: 'Best color?', options: ['Red', 'Blue'], selectableOptionsCount: 1 });
-
-// replies
-const buttonId = getButtonReplyId(msg.message);
-const rowId = getListReplyId(msg.message);
-```
-
-`ai` defaults to `false` on all senders.
-
-Buttons and lists carry a `<biz>` node so phone apps render them. The flow name is
-derived from your first button, and lists plus legacy button messages are sent as
-from a hosted business, which is the form regular WhatsApp on Android and iOS
-renders. Recipients see a "secure service from Meta" notice on those. Native flow
-buttons keep the plain node and show no notice.
-
-Copy-code buttons (`cta_copy`) need the generic `mixed` hosted shape: the server
-rejects the per-type flow name with error 405 and the message never arrives.
-With the mixed hosted node the message is delivered everywhere and the button
-renders on WhatsApp Web. Phone apps show the text without the button, so include
-the code itself in the message body for phone users:
-
 ### WhatsApp Flows
 
 ```js
@@ -588,10 +773,20 @@ tracker.on('typing', ({ jid }) => console.log(jid, 'typing'));
 
 ### Spam reporting
 
+Incoming messages automatically cache their reporting tags, so reporting is usually one call:
+
 ```js
-await sock.reportSpam(jid);                    // uses cached reporting tags
-await sock.reportAndBlockUser(jid, 'spam');    // spam | harassment | impersonation | scam | other
+await sock.reportSpam(jid);                          // uses the cached tags
+await sock.reportContact(jid, [msg.key]);
+await sock.reportGroup(groupJid, [msg.key]);         // also leaves the group
+await sock.reportUser(jid, 'spam');
+await sock.reportMessage(jid, msg.key.id, 'spam');
+await sock.reportAndBlockUser(jid, 'spam');
+
+sock.reportingInfoStore.getForJid(jid, 5);
 ```
+
+Reasons: `spam`, `harassment`, `impersonation`, `scam`, `other`.
 
 ### Scheduled messages & chat mods
 
