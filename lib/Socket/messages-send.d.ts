@@ -38,6 +38,22 @@ export declare const makeMessagesSocket: (config: SocketConfig) => {
     messageRetryManager: MessageRetryManager | null;
     updateMemberLabel: (jid: string, memberLabel: string) => Promise<string>;
     updateMediaMessage: (message: WAMessage) => Promise<WAMessage>;
+    setChatTheme: (jid: string, theme: string | proto.Message.IChatThemeSetting, options?: MessageRelayOptions) => Promise<string>;
+    setChatThemeColor: (jid: string, colorOptions?: {
+        backgroundLightArgb?: number | string;
+        backgroundDarkArgb?: number | string;
+        colorLight?: string;
+        colorDark?: string;
+        isDoodleEnabled?: boolean;
+    }, options?: MessageRelayOptions) => Promise<string>;
+    clearChatTheme: (jid: string, options?: MessageRelayOptions) => Promise<string>;
+    setChatWallpaper: (jid: string, image: Buffer | {
+        url: string;
+    } | proto.Message.IChatCustomImageWallpaper, options?: {
+        dimLevel?: number;
+        mediaUploadTimeoutMs?: number;
+        settingTimestampMs?: number;
+    } & MessageRelayOptions) => Promise<string>;
     sendMessage: (jid: string, content: AnyMessageContent, options?: MiscMessageGenerationOptions) => Promise<WAMessage | undefined>;
     newsletterCreate: (name: string, description?: string) => Promise<import("../Types/index.js").NewsletterMetadata>;
     newsletterUpdate: (jid: string, updates: import("../Types/index.js").NewsletterUpdate) => Promise<unknown>;
