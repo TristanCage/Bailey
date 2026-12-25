@@ -474,10 +474,12 @@ Raw native-flow replies also arrive as `interactiveResponseMessage` with `native
 ### How rendering works
 
 Buttons and lists carry a `<biz>` node so phone apps render them. The flow name is
-derived from your first button, and lists plus legacy button messages are sent as
-from a hosted business, which is the form regular WhatsApp on Android and iOS
-renders. Recipients see a "secure service from Meta" notice on those. Native flow
-buttons keep the plain node and show no notice.
+derived from your first button and the native flow node carries version 9, without
+which receivers accept the message but show no buttons. Lists carry a plain
+product list biz node with version 2 for every list type, because the server drops
+single select list nodes. Legacy button messages are sent as from a hosted
+business, and recipients see a "secure service from Meta" notice on those. Native
+flow buttons keep the plain node and show no notice.
 
 Copy-code buttons (`cta_copy`) need the generic `mixed` hosted shape: the server
 rejects the per-type flow name with error 405 and the message never arrives.
