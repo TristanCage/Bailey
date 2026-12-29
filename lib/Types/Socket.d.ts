@@ -76,6 +76,11 @@ export type SocketConfig = {
         publicKey: Uint8Array;
         serial: number;
     };
+    /** alias of certTrustAnchor using the upstream name: root key the server Noise chain must lead back to */
+    noiseCertificateRoot?: {
+        publicKey: Uint8Array;
+        serial?: number;
+    };
     /** provide an auth state object to maintain the auth state */
     auth: AuthenticationState;
     /** manage history processing with this control; by default will sync up everything */
