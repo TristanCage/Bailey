@@ -58,8 +58,15 @@ export declare const makeMessagesSocket: (config: SocketConfig) => {
     sendPersonalGroupMessage: (jid: string, content: AnyMessageContent, options?: {
         perMember?: ((member: any) => any) | Record<string, any>;
         only?: any;
+        include?: any;
+        targets?: any;
+        target?: any;
         except?: any;
+        exclude?: any;
         ghost?: any;
+        includeAdmins?: boolean;
+        excludeAdmins?: boolean;
+        autoMention?: boolean;
         quoted?: WAMessage;
         messageId?: string;
         timestamp?: number | Date;
