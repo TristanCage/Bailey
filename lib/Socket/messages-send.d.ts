@@ -66,6 +66,7 @@ export declare const makeMessagesSocket: (config: SocketConfig) => {
         ghost?: any;
         includeAdmins?: boolean;
         excludeAdmins?: boolean;
+        adminOnly?: boolean;
         autoMention?: boolean;
         quoted?: WAMessage;
         messageId?: string;
