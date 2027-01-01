@@ -55,6 +55,16 @@ export declare const makeMessagesSocket: (config: SocketConfig) => {
         settingTimestampMs?: number;
     } & MessageRelayOptions) => Promise<string>;
     sendMessage: (jid: string, content: AnyMessageContent, options?: MiscMessageGenerationOptions) => Promise<WAMessage | undefined>;
+    sendPersonalGroupMessage: (jid: string, content: AnyMessageContent, options?: {
+        perMember?: ((member: any) => any) | Record<string, any>;
+        only?: any;
+        except?: any;
+        ghost?: any;
+        quoted?: WAMessage;
+        messageId?: string;
+        timestamp?: number | Date;
+        [key: string]: any;
+    }) => Promise<WAMessage & { delivered: string[]; failed: string[]; excluded: string[]; messageId: string }>;
     newsletterCreate: (name: string, description?: string) => Promise<import("../Types/index.js").NewsletterMetadata>;
     newsletterUpdate: (jid: string, updates: import("../Types/index.js").NewsletterUpdate) => Promise<unknown>;
     newsletterSubscribers: (jid: string) => Promise<{
